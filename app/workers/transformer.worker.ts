@@ -18,7 +18,7 @@ async function initializeModel() {
       console.log(`Initializing ${model} model...`);
       textGenerator = await pipeline("text-generation", model, {
         device: "webgpu",
-        dtype: "fp16",
+        // dtype: "fp16",
       });
 
       // 🔥 Warm-up (VERY IMPORTANT)
