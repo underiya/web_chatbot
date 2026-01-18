@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, use } from "react";
 import { useTransformer } from "@/app/hooks/useTransformer";
 
 interface Message {
@@ -11,17 +11,12 @@ interface Message {
 
 export default function ChatInterface() {
   const [messages, setMessages] = useState<Message[]>([
-    {
-      id: "1",
-      type: "assistant",
-      content:
-        "Hello! I am a text generation chatbot powered by Qwen 1.5 0.5B Chat. Start typing to have a conversation!",
-    },
+   
   ]);
   const [inputValue, setInputValue] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
   const [systemPrompt, setSystemPrompt] = useState(
-    "You are a helpful assistant.",
+    "You are a helpful assistant."
   );
   const [isPromptEditing, setIsPromptEditing] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -85,17 +80,45 @@ export default function ChatInterface() {
       setIsProcessing(false);
     }
   };
+async function getGPUAdapter() {
+  if (!("gpu" in navigator)) return null;
+
+  try {
+    const adapter = await (navigator.gpu as any).requestAdapter();
+    return adapter || null;
+  } catch {
+    return null;
+  }
+}
+const [vendor, setVendor] = useState<string | null>(null);
+
+useEffect(() => {
+  getGPUAdapter().then(adapter => {
+    setVendor(adapter?.info?.vendor ?? null);
+  });
+}, []);
 
   return (
     <div className="flex h-screen flex-col bg-gradient-to-b from-blue-50 to-white dark:from-slate-900 dark:to-slate-800">
       {/* Header */}
       <div className="border-b border-gray-200 bg-white px-6 py-4 shadow-sm dark:border-slate-700 dark:bg-slate-800">
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-          Qwen Chat
+          AI Chat
         </h1>
         <p className="text-sm text-gray-600 dark:text-gray-400">
-          Powered by Qwen1.5-0.5B-Chat & Transformers.js
+          Powered by Transformers.js
         </p>
+      <p className="text-xs text-gray-600 dark:text-gray-400">
+  {vendor ? (
+    <>
+      Available GPU:{" "}
+      <span className="text-green-600 font-semibold">{vendor}</span>
+    </>
+  ) : (
+    "WebGPU Not Supported"
+  )}
+</p>
+
       </div>
 
       <div className="flex flex-1 overflow-hidden p-6 gap-6">
@@ -167,7 +190,7 @@ export default function ChatInterface() {
                         : "bg-gray-200 text-gray-900 dark:bg-slate-600 dark:text-white"
                     }`}
                   >
-                    <p className="text-sm">{message.content}</p>
+                    <p className="text-sm whitespace-pre-line">{message.content}</p>
                   </div>
                 </div>
               ))}
